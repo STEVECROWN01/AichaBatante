@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Design system — palette « bleu nuit / ivoire / champagne / anthracite »
+   --------------------------------------------------------------------------- */
+@theme {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-display: var(--font-instrument-serif), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+
+  /* Bleu nuit profond : confiance, stabilité, professionnalisme */
+  --color-navy-950: #070f1f;
+  --color-navy-900: #0b1a33;
+  --color-navy-800: #11254a;
+  --color-navy-700: #193262;
+  --color-navy-600: #25457f;
+
+  /* Blanc cassé : clarté et élégance */
+  --color-ivory-50: #fcfbf8;
+  --color-ivory-100: #f7f4ee;
+  --color-ivory-200: #efeae0;
+  --color-ivory-300: #e4dccb;
+
+  /* Or / champagne : distinction, prestige, valeur */
+  --color-champagne-200: #f1e6c8;
+  --color-champagne-300: #e6d3a4;
+  --color-champagne-400: #d8bc7c;
+  --color-champagne-500: #c6a25c;
+  --color-champagne-600: #a6843f;
+
+  /* Gris anthracite : profondeur et contraste */
+  --color-anthracite-950: #14171c;
+  --color-anthracite-900: #1c2027;
+  --color-anthracite-700: #343b47;
+  --color-anthracite-500: #596273;
+  --color-anthracite-400: #7b8494;
+
+  /* Accent complémentaire (interactions, WhatsApp) — usage parcimonieux */
+  --color-accent-400: #19a07f;
+  --color-accent-500: #0f8c6d;
+  --color-accent-600: #0c7358;
+
+  --shadow-card: 0 1px 2px rgb(11 26 51 / 0.05), 0 10px 30px -14px rgb(11 26 51 / 0.2);
+  --shadow-lift: 0 2px 4px rgb(11 26 51 / 0.06), 0 22px 44px -18px rgb(11 26 51 / 0.28);
+  --shadow-glow: 0 24px 70px -24px rgb(198 162 92 / 0.45);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------------------------------------------------------------------------
+   Styles de base
+   --------------------------------------------------------------------------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Décale les ancres sous l'en-tête fixe */
+    scroll-padding-top: 88px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-ivory-100 font-sans text-anthracite-700 antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-champagne-300);
+    color: var(--color-navy-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-champagne-500);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-normal;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Texte de repli lisible si une image ne se charge pas */
+  img {
+    font-style: italic;
+  }
+
+  section[id] {
+    scroll-margin-top: 88px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Utilitaires
+   --------------------------------------------------------------------------- */
+@utility bg-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.4 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+@utility text-gradient-champagne {
+  background-image: linear-gradient(100deg, #f1e6c8 0%, #d8bc7c 45%, #c6a25c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility hairline {
+  background-image: linear-gradient(90deg, transparent, rgb(216 188 124 / 0.6), transparent);
+  height: 1px;
+}
+
+/* ---------------------------------------------------------------------------
+   Mouvement réduit : les animations CSS sont neutralisées.
+   Les animations Motion sont désactivées via useReducedMotion() dans les composants.
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

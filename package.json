@@ -1,0 +1,34 @@
+{
+  "name": "aicha-la-battante",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run lint && npm run typecheck",
+    "images:fetch": "node scripts/fetch-images.mjs"
+  },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "lucide-react": "1.98.0",
+    "motion": "15.1.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "simple-icons": "16.42.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "20.19.43",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3"
+  },
+  "description": "Site officiel d'Aïcha la Battante — immobilier (A Immobilier) et importation de véhicules (Jetour, Changan, BYD). Next.js, TypeScript, Tailwind CSS."
+}

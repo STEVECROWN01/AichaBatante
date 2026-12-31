@@ -41,5 +41,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# ZCode Sites (dossier de déploiement local)
+# ZCode Sites (dossier de déploiement local et lien de déploiement)
 /.zcode-site/
+/.zcode-site.json

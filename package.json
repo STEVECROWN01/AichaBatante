@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:static": "BUILD_STATIC=1 next build && node scripts/static-export-fix.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

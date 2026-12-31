@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Dossier de déploiement local (copie de out/) :
+    ".zcode-site/**",
   ]),
 ]);
 

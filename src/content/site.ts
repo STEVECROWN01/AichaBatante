@@ -64,8 +64,16 @@ export const site = {
   /**
    * URL publique du site (sans slash final). Définie par NEXT_PUBLIC_SITE_URL
    * au moment de la compilation ; utilisée pour le SEO (canonical, Open Graph, sitemap).
+   * Sur Vercel, à défaut de cette variable, l'adresse de production du projet est utilisée.
    */
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, ""),
+  url: normalizeUrl(process.env.NEXT_PUBLIC_SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL),
 } as const;
 
 export type SocialKey = keyof typeof site.socials;
+
+/** URL publique du site, sans slash final ; accepte une valeur avec ou sans protocole. */
+function normalizeUrl(value: string | undefined): string {
+  const trimmed = value?.trim().replace(/\/$/, "") ?? "";
+  if (!trimmed) return "";
+  return /^https?:\/\//.test(trimmed) ? trimmed : `https://${trimmed}`;
+}

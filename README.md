@@ -33,7 +33,7 @@ Copier `.env.example` vers `.env.local` puis renseigner :
 
 | Variable | Obligatoire | Usage |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Mise en ligne | URL publique du site (canonical, Open Graph, sitemap, robots). Sans elle, aucune URL absolue n'est émise. |
+| `NEXT_PUBLIC_SITE_URL` | Mise en ligne | URL publique du site (canonical, Open Graph, sitemap, robots). Sans elle, aucune URL absolue n'est émise, sauf sur Vercel où l'adresse de production du projet est utilisée. |
 | `BUILD_STATIC=1` | Optionnel | Produit un export statique dans `out/` (hébergement sans serveur Node). |
 
 Déploiement en ligne : `npm run build:static`, puis `zcode-site deploy .zcode-site/stage`
@@ -111,8 +111,13 @@ les crédits sont également listés dans la page « Mentions légales ».
 
 ## Déploiement
 
-**Vercel** : importer le dépôt, définir `NEXT_PUBLIC_SITE_URL`, déployer. Les en-têtes de sécurité
-sont configurés dans `vercel.json`.
+**Vercel** : importer le dépôt avec le préréglage **Next.js** (Build Command `npm run build`,
+dossier de sortie **vide** — ne pas indiquer `public/`, qui ne contient que des images), laisser
+`BUILD_STATIC` non défini et déployer. Sans `NEXT_PUBLIC_SITE_URL`, l'adresse de production
+fournie par Vercel est utilisée pour le canonical, Open Graph et le sitemap ; la définir dès
+qu'un domaine personnalisé est rattaché. Les en-têtes de sécurité sont configurés dans
+`vercel.json` ; l'affichage dans un cadre reste réservé à Vercel (`frame-ancestors`), afin que
+l'aperçu intégré du tableau de bord fonctionne.
 
 **Hébergement statique** (GitHub Pages, Netlify…) : `npm run build:static`, puis publier
 le dossier `out/`. En plus de l'export, le script `scripts/static-export-fix.mjs` crée un

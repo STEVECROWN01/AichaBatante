@@ -13,12 +13,16 @@ import { site } from "@/content/site";
 import { waLink, whatsappMessages } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
-/** En-tête fixe : transparent sur le hero, puis bleu nuit flouté au défilement. */
+/**
+ * En-tête fixe : barre ivoire en tête de page (liens à gauche, nom de marque centré,
+ * actions à droite), puis bleu nuit flouté dès le défilement.
+ */
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("accueil");
   const [menuOpen, setMenuOpen] = useState(false);
   const { openRequest } = useRequest();
+  const dark = scrolled || menuOpen;
 
   // État « défilé »
   useEffect(() => {
@@ -54,70 +58,100 @@ export function Header() {
       </a>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-[background-color,padding,box-shadow,border-color] duration-500 ease-[var(--ease-out-expo)]",
-          scrolled || menuOpen
-            ? "border-b border-ivory-50/10 bg-navy-950/85 py-3 shadow-[0_10px_40px_-20px_rgb(0_0_0/0.5)] backdrop-blur-md"
-            : "border-b border-transparent py-5",
+          "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-500 ease-[var(--ease-out-expo)]",
+          dark
+            ? "border-ivory-50/10 bg-navy-950/85 shadow-[0_10px_40px_-20px_rgb(0_0_0/0.5)] backdrop-blur-md"
+            : "border-navy-900/10 bg-ivory-50",
         )}
       >
-        <Container className="flex items-center justify-between gap-6">
-          <Link href="/#accueil" className="group flex items-center gap-3" onClick={() => setMenuOpen(false)}>
-            <span
-              aria-hidden="true"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-champagne-500/70 whitespace-nowrap font-display text-[17px] leading-none text-champagne-300 transition-colors duration-300 group-hover:bg-champagne-500/10"
-            >
-              A<span className="italic">ï</span>
-            </span>
-            <span className="flex flex-col leading-none sm:flex-row sm:items-baseline sm:gap-2">
-              <span className="font-display text-[20px] italic text-ivory-50">Aïcha</span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.26em] text-champagne-300 sm:text-[12px]">la Battante</span>
-            </span>
-            <span className="sr-only">— Accueil</span>
-          </Link>
-
-          <nav aria-label="Navigation principale" className="hidden items-center gap-8 lg:flex">
-            {navItems.map((item) => {
-              const id = item.href.split("#")[1];
-              const active = activeId === id;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "location" : undefined}
-                  className={cn(
-                    "relative py-2 text-[14px] font-medium transition-colors duration-300",
-                    active ? "text-ivory-50" : "text-ivory-50/70 hover:text-ivory-50",
-                  )}
-                >
-                  {item.label}
-                  <span
-                    aria-hidden="true"
+        <Container className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-3 lg:gap-4 lg:py-5">
+          <div className="flex items-center">
+            <nav aria-label="Navigation principale" className="hidden items-center gap-8 lg:flex">
+              {navItems.map((item) => {
+                const id = item.href.split("#")[1];
+                const active = activeId === id;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "location" : undefined}
                     className={cn(
-                      "absolute -bottom-0.5 left-0 h-px bg-champagne-400 transition-all duration-500 ease-[var(--ease-out-expo)]",
-                      active ? "w-full" : "w-0",
+                      "relative py-2 text-[14px] font-medium transition-colors duration-300",
+                      dark
+                        ? active
+                          ? "text-ivory-50"
+                          : "text-ivory-50/70 hover:text-ivory-50"
+                        : active
+                          ? "text-navy-900"
+                          : "text-navy-900/70 hover:text-navy-900",
                     )}
-                  />
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:block">
-              <Button variant="champagne" size="sm" onClick={() => openRequest()} ariaLabel="Faire une demande">
-                {headerCta}
-              </Button>
-            </div>
+                  >
+                    {item.label}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "absolute -bottom-0.5 left-0 h-px bg-champagne-500 transition-all duration-500 ease-[var(--ease-out-expo)]",
+                        active ? "w-full" : "w-0",
+                      )}
+                    />
+                  </Link>
+                );
+              })}
+            </nav>
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               aria-expanded={menuOpen}
               aria-controls="menu-mobile"
               aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-              className="grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-ivory-50/20 text-ivory-50 transition hover:border-ivory-50/60 lg:hidden"
+              className={cn(
+                "grid h-11 w-11 cursor-pointer place-items-center rounded-full border transition lg:hidden",
+                dark
+                  ? "border-ivory-50/20 text-ivory-50 hover:border-ivory-50/60"
+                  : "border-navy-900/20 text-navy-900 hover:border-navy-900/60",
+              )}
             >
               {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
             </button>
+          </div>
+
+          <Link
+            href="/#accueil"
+            onClick={() => setMenuOpen(false)}
+            className={cn(
+              "justify-self-center whitespace-nowrap font-display text-[15px] uppercase leading-none tracking-[0.1em] transition-colors duration-500 sm:text-[19px] lg:text-[24px] lg:tracking-[0.12em]",
+              dark ? "text-ivory-50" : "text-navy-900",
+            )}
+          >
+            {site.nameUppercase}
+            <span className="sr-only"> — Accueil</span>
+          </Link>
+
+          <div className="flex items-center justify-end gap-2 sm:gap-3">
+            <a
+              href={waLink(whatsappMessages.general)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Contacter ${site.name} sur WhatsApp`}
+              className={cn(
+                "grid h-10 w-10 place-items-center rounded-full transition",
+                dark
+                  ? "text-ivory-50/80 hover:bg-ivory-50/10 hover:text-ivory-50"
+                  : "text-navy-900/80 hover:bg-navy-900/5 hover:text-navy-900",
+              )}
+            >
+              <WhatsAppIcon className="h-5 w-5" />
+            </a>
+            <div className="hidden sm:block">
+              <Button
+                variant={dark ? "champagne" : "ink"}
+                size="sm"
+                onClick={() => openRequest()}
+                ariaLabel="Faire une demande"
+              >
+                {headerCta}
+              </Button>
+            </div>
           </div>
         </Container>
       </header>

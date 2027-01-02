@@ -1,142 +1,197 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDown, Building2, Car } from "lucide-react";
-import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import { ArrowDown, Pause, Play } from "lucide-react";
+import { m, useReducedMotion } from "motion/react";
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { WhatsAppIcon } from "@/components/ui/BrandIcons";
-import { Container } from "@/components/ui/Container";
-import { Monogram } from "@/components/ui/Photo";
-import { Eyebrow } from "@/components/ui/SectionHeading";
-import { images } from "@/content/images";
+import { images, type ImageAsset } from "@/content/images";
 import { heroCopy } from "@/content/hero";
-import { site } from "@/content/site";
 import { waLink, whatsappMessages } from "@/lib/whatsapp";
+import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Hero : première impression, apparition progressive et parallaxe discret sur la photographie. */
+/* ---------------------------------------------------------------------------
+   Mosaïque : photographies réelles du registre (immobilier et véhicules).
+   Les photographies de véhicules sont servies depuis le domaine du site (copies locales).
+   ------------------------------------------------------------------------- */
+const VEHICLE_FILES = {
+  jetourX70Plus: "jetour-x70-plus.jpg",
+  changanCs55Plus: "changan-cs55-plus.jpg",
+  bydAtto3: "byd-atto-3.jpg",
+} as const;
+
+const localVehicle = (key: keyof typeof VEHICLE_FILES): ImageAsset => ({
+  ...images[key],
+  src: `/images/vehicles/${VEHICLE_FILES[key]}`,
+});
+
+/** Trois bandes : haut, centre (derrière la scène), bas. */
+const ROWS: ImageAsset[][] = [
+  [images.immobilierMain, images.residenceLiving, localVehicle("jetourX70Plus"), images.ctaVilla, images.autoSecondary, images.residenceBedroom],
+  [images.autoMain, images.residenceBuilding, localVehicle("changanCs55Plus"), images.hero, localVehicle("bydAtto3")],
+  [images.residenceBuilding, images.ctaVilla, localVehicle("bydAtto3"), images.immobilierMain, localVehicle("changanCs55Plus"), images.residenceLiving],
+];
+
+/** Bords courbés des bandes haute et basse (lentille centrée sur la scène). */
+const MASK_TOP = "radial-gradient(ellipse 72% 63% at 50% 10%, #000 98.5%, transparent 100%)";
+const MASK_BOTTOM = "radial-gradient(ellipse 78% 72% at 50% 90%, #000 98.5%, transparent 100%)";
+
+type RowProps = {
+  items: ImageAsset[];
+  direction: "left" | "right";
+  paused: boolean;
+  mask?: string;
+  className?: string;
+  tileClassName?: string;
+};
+
+/** Bande de photographies qui glisse lentement ; la liste est dupliquée pour une boucle continue. */
+function MarqueeRow({ items, direction, paused, mask, className, tileClassName }: RowProps) {
+  const loop = [...items, ...items];
+  return (
+    <div className={cn("relative overflow-hidden", className)} style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}>
+      <ul
+        className={cn(
+          "flex h-full w-max will-change-transform",
+          direction === "left" ? "animate-marquee-left" : "animate-marquee-right",
+          paused && "[animation-play-state:paused]",
+        )}
+      >
+        {loop.map((image, index) => (
+          <li key={index} className={cn("relative mr-4 h-full shrink-0 overflow-hidden rounded-[20px]", tileClassName)}>
+            <Image src={image.src} alt="" fill loading="eager" sizes="(min-width: 1024px) 380px, 40vw" className="object-cover" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * Hero « scène éditoriale » : mosaïque de photographies en mouvement sur fond ivoire,
+ * scène centrale dépolie (libellé, titre, textes d'accueil, actions), commande de pause.
+ */
 export function Hero() {
   const reduceMotion = useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
-
-  // Parallaxe léger : la photographie glisse moins vite que le défilement.
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const imageY = useTransform(scrollYProgress, [0, 1], [0, 90]);
-  const glowY = useTransform(scrollYProgress, [0, 1], [0, -120]);
+  // Le fragment mis en valeur reste solidaire du mot qui le précède (espace insécable).
+  const [titleBefore, titleAfter] = heroCopy.title.split(heroCopy.titleAccent);
+  const titleStart = titleBefore.replace(/ $/, "\u00a0");
+  const titleEnd = titleAfter ?? "";
+  const [paused, setPaused] = useState(false);
 
   const container = {
     hidden: {},
     show: { transition: { staggerChildren: 0.11, delayChildren: 0.15 } },
   };
   const item = {
-    hidden: reduceMotion ? {} : { opacity: 0, y: 26 },
+    hidden: reduceMotion ? {} : { opacity: 0, y: 22 },
     show: { opacity: 1, y: 0, transition: { duration: 0.85, ease: EASE } },
   };
 
   return (
-    <section id="accueil" ref={ref} className="relative overflow-hidden bg-navy-950 text-ivory-50">
-      {/* Halo champagne et grain, discrets */}
-      <m.div
+    <section id="accueil" className="relative isolate overflow-hidden border-b border-navy-900/10 bg-ivory-50 pt-[64px] lg:pt-[80px]">
+      {/* Mosaïque plein cadre, coins arrondis */}
+      <div
         aria-hidden="true"
-        style={{ y: reduceMotion ? 0 : glowY }}
-        className="pointer-events-none absolute -right-40 -top-56 h-[720px] w-[720px] rounded-full bg-champagne-500/[0.14] blur-[160px]"
-      />
-      <div aria-hidden="true" className="bg-noise pointer-events-none absolute inset-0 opacity-[0.05]" />
+        className="absolute inset-x-0 bottom-0 top-[64px] grid grid-rows-[0.86fr_1fr_0.86fr] gap-4 overflow-hidden lg:top-[80px] lg:grid-rows-[0.6fr_1.15fr_0.6fr]"
+        style={{ borderRadius: "min(7vw, 128px)" }}
+      >
+        <MarqueeRow
+          items={ROWS[0]}
+          direction="left"
+          paused={paused}
+          mask={MASK_TOP}
+          tileClassName="w-[38vw] sm:w-[clamp(200px,22vw,340px)]"
+        />
+        <MarqueeRow
+          items={ROWS[1]}
+          direction="right"
+          paused={paused}
+          tileClassName="w-[42vw] sm:w-[clamp(230px,26vw,400px)]"
+        />
+        <MarqueeRow
+          items={ROWS[2]}
+          direction="left"
+          paused={paused}
+          mask={MASK_BOTTOM}
+          tileClassName="w-[38vw] sm:w-[clamp(200px,22vw,340px)]"
+        />
+      </div>
 
-      <Container className="relative grid items-center gap-12 pb-20 pt-28 sm:pt-32 lg:grid-cols-12 lg:gap-10 lg:pb-24 lg:pt-36">
-        <m.div variants={container} initial="hidden" animate="show" className="lg:col-span-7">
-          <m.div variants={item}>
-            <Eyebrow tone="dark">Immobilier · Automobile · Burkina Faso</Eyebrow>
-          </m.div>
+      {/* Commande de pause du défilement */}
+      {!reduceMotion ? (
+        <button
+          type="button"
+          onClick={() => setPaused((value) => !value)}
+          aria-pressed={paused}
+          aria-label={paused ? "Relancer le défilement des photographies" : "Mettre en pause le défilement des photographies"}
+          className="absolute bottom-5 right-5 z-20 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-ivory-50 text-navy-900 shadow-card ring-1 ring-navy-900/10 transition hover:bg-white sm:bottom-6 sm:right-6"
+        >
+          {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-5 w-5" aria-hidden="true" />}
+        </button>
+      ) : null}
 
-          <m.h1 variants={item} className="mt-6 text-[2.7rem] leading-[1.04] text-ivory-50 sm:text-[3.6rem] lg:text-[4.3rem] xl:text-[4.8rem]">
-            {heroCopy.title.split(heroCopy.titleAccent)[0]}
-            <em className="text-gradient-champagne italic">{heroCopy.titleAccent}</em>
-            {heroCopy.title.split(heroCopy.titleAccent)[1]}
+      {/* Scène centrale dépolie */}
+      <div className="relative z-10 flex min-h-[calc(100svh-64px)] items-center justify-center px-3 py-12 sm:px-6 lg:min-h-[calc(100svh-80px)]">
+        <m.div
+          variants={container}
+          initial="hidden"
+          animate="show"
+          className="w-full max-w-[664px] rounded-[36px] border border-ivory-50/70 bg-ivory-50/70 px-5 py-8 text-center shadow-[0_30px_80px_-40px_rgb(11_26_51/0.25)] backdrop-blur-[22px] sm:rounded-[28px] sm:px-9 sm:py-9"
+        >
+          <m.p variants={item} className="inline-flex items-center gap-3 text-[13px] font-medium leading-normal text-champagne-600 sm:gap-4 sm:text-[14px]">
+            <span aria-hidden="true" className="h-px w-5 bg-champagne-600/50 sm:w-8" />
+            Immobilier · Automobile · Burkina Faso
+            <span aria-hidden="true" className="h-px w-5 bg-champagne-600/50 sm:w-8" />
+          </m.p>
+
+          <m.h1
+            variants={item}
+            className="mt-4 font-display text-[2.45rem] leading-[0.96] tracking-[-0.03em] text-navy-900 min-[400px]:text-[2.6rem] sm:text-[3.3rem] lg:text-[clamp(3.2rem,4.6vw,4.25rem)] lg:leading-[0.92]"
+          >
+            {titleStart}
+            <em className="text-champagne-600">{heroCopy.titleAccent}</em>
+            {titleEnd}
           </m.h1>
 
-          <m.p variants={item} className="mt-6 font-display text-[22px] italic leading-snug text-champagne-200/90 sm:text-2xl">
+          <m.p variants={item} className="mt-4 font-display text-[20px] italic leading-snug text-navy-900 sm:text-[21px]">
             {heroCopy.lead}
           </m.p>
-          <m.p variants={item} className="mt-4 max-w-xl text-[17px] leading-relaxed text-ivory-200/75">
+
+          <m.p variants={item} className="mx-auto mt-3 max-w-[34rem] text-[15px] leading-[1.6] text-anthracite-500 sm:text-[16px]">
             {heroCopy.intro}
           </m.p>
 
-          <m.div variants={item} className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button variant="champagne" size="lg" href="#activites" icon={<ArrowDown className="h-4 w-4" />}>
+          <m.div variants={item} className="mt-7 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-6">
+            <Button variant="ink" href="#activites" trailing={<ArrowDown aria-hidden="true" />}>
               {heroCopy.ctaPrimary}
             </Button>
-            <Button
-              variant="outline-light"
-              size="lg"
+            <a
               href={waLink(whatsappMessages.general)}
-              external
-              icon={<WhatsAppIcon className="h-5 w-5" />}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 text-[14px] font-medium text-navy-900 underline decoration-navy-900/30 underline-offset-[6px] transition hover:decoration-navy-900"
             >
+              <WhatsAppIcon className="h-4 w-4" />
               {heroCopy.ctaSecondary}
-            </Button>
+            </a>
           </m.div>
 
-          <m.p variants={item} className="mt-6 max-w-xl text-[14px] leading-relaxed text-ivory-200/55">
+          <m.p variants={item} className="mx-auto mt-7 max-w-[30rem] text-[14px] leading-relaxed text-anthracite-500/90">
             {heroCopy.personality}
           </m.p>
 
-          <m.p variants={item} className="mt-8 inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-ivory-200/60">
-            <span aria-hidden="true" className="h-px w-8 bg-champagne-500/70" />
+          <m.p
+            variants={item}
+            className="mt-3 text-[12px] font-semibold uppercase leading-normal tracking-[0.2em] text-navy-900/60"
+          >
             {heroCopy.location}
           </m.p>
         </m.div>
-
-        {/* Composition photographique */}
-        <m.div
-          initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 30 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 1.1, delay: 0.35, ease: EASE }}
-          className="relative lg:col-span-5"
-        >
-          <div aria-hidden="true" className="absolute -inset-3 -z-10 translate-x-4 translate-y-4 rounded-[32px] border border-champagne-500/25 lg:translate-x-6 lg:translate-y-6" />
-          <m.div
-            style={reduceMotion ? undefined : { y: imageY }}
-            className="relative aspect-[4/3] overflow-hidden rounded-[28px] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)] lg:-mr-12 lg:aspect-[4/5] lg:rounded-r-none"
-          >
-            <Image
-              src={images.hero.src}
-              alt={images.hero.alt}
-              fill
-              priority
-              quality={78}
-              sizes="(min-width: 1024px) 44vw, 100vw"
-              className="object-cover"
-            />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-950/55 via-navy-950/0 to-navy-950/0" />
-          </m.div>
-
-          {/* Carte d'identité avec emplacement du portrait */}
-          <div className="absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl border border-ivory-50/10 bg-navy-900/92 px-4 py-3 shadow-lift backdrop-blur-md sm:-left-6">
-            <div className="relative h-12 w-12 overflow-hidden rounded-full">
-              <Monogram className="h-full w-full border-ivory-50/50 text-xl" />
-            </div>
-            <div className="leading-tight">
-              <p className="text-[14px] font-semibold text-ivory-50">{site.name}</p>
-              <p className="text-[12px] text-ivory-200/65">Entrepreneure · Créatrice de contenu</p>
-            </div>
-          </div>
-
-          {/* Les deux pôles */}
-          <ul className="absolute right-4 top-4 flex flex-wrap justify-end gap-2 lg:right-auto lg:-left-6 lg:top-6 lg:flex-col lg:items-start">
-            <li className="inline-flex items-center gap-2 rounded-full border border-ivory-50/15 bg-navy-950/70 px-3.5 py-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-ivory-50 backdrop-blur-md">
-              <Building2 className="h-3.5 w-3.5 text-champagne-400" aria-hidden="true" />
-              Immobilier
-            </li>
-            <li className="inline-flex items-center gap-2 rounded-full border border-ivory-50/15 bg-navy-950/70 px-3.5 py-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-ivory-50 backdrop-blur-md">
-              <Car className="h-3.5 w-3.5 text-champagne-400" aria-hidden="true" />
-              Automobile
-            </li>
-          </ul>
-        </m.div>
-      </Container>
+      </div>
     </section>
   );
 }

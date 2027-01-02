@@ -2,21 +2,23 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type ButtonVariant = "primary" | "champagne" | "outline-light" | "outline-dark" | "whatsapp" | "ghost-light";
+export type ButtonVariant = "primary" | "champagne" | "ink" | "outline-light" | "outline-dark" | "whatsapp" | "ghost-light";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "group/btn inline-flex items-center justify-center gap-2.5 rounded-full font-semibold tracking-[0.01em] text-center leading-tight sm:whitespace-nowrap transition-[background-color,color,border-color,box-shadow,transform] duration-300 ease-[var(--ease-out-expo)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60 cursor-pointer";
+  "group/btn inline-flex items-center justify-center gap-2.5 font-semibold tracking-[0.01em] text-center leading-tight sm:whitespace-nowrap transition-[background-color,color,border-color,box-shadow,transform] duration-300 ease-[var(--ease-out-expo)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60 cursor-pointer";
 
 const variants: Record<ButtonVariant, string> = {
   /** Bleu nuit sur fond clair */
-  primary: "bg-navy-900 text-ivory-50 shadow-card hover:bg-navy-800 hover:-translate-y-0.5 hover:shadow-lift",
+  primary: "rounded-full bg-navy-900 text-ivory-50 shadow-card hover:bg-navy-800 hover:-translate-y-0.5 hover:shadow-lift",
   /** Champagne sur fond sombre */
-  champagne: "bg-champagne-400 text-navy-950 shadow-glow hover:bg-champagne-300 hover:-translate-y-0.5",
-  "outline-light": "border border-ivory-50/30 text-ivory-50 hover:border-ivory-50/70 hover:bg-ivory-50/10",
-  "outline-dark": "border border-navy-900/25 text-navy-900 hover:border-navy-900 hover:bg-navy-900 hover:text-ivory-50",
+  champagne: "rounded-full bg-champagne-400 text-navy-950 shadow-glow hover:bg-champagne-300 hover:-translate-y-0.5",
+  /** Encre : rectangle bleu nuit aux angles doux, pour la scène éditoriale du hero */
+  ink: "rounded-[6px] bg-navy-950 text-ivory-50 hover:bg-navy-800 hover:-translate-y-0.5",
+  "outline-light": "rounded-full border border-ivory-50/30 text-ivory-50 hover:border-ivory-50/70 hover:bg-ivory-50/10",
+  "outline-dark": "rounded-full border border-navy-900/25 text-navy-900 hover:border-navy-900 hover:bg-navy-900 hover:text-ivory-50",
   /** Accent WhatsApp — réservé aux appels à l'action vers WhatsApp */
-  whatsapp: "bg-accent-500 text-white shadow-card hover:bg-accent-600 hover:-translate-y-0.5 hover:shadow-lift",
+  whatsapp: "rounded-full bg-accent-500 text-white shadow-card hover:bg-accent-600 hover:-translate-y-0.5 hover:shadow-lift",
   "ghost-light": "text-ivory-50/85 hover:text-ivory-50",
 };
 

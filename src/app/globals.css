@@ -45,6 +45,25 @@
   --shadow-glow: 0 24px 70px -24px rgb(198 162 92 / 0.45);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Mosaïque du hero : glissement lent et continu des bandes de photographies */
+  --animate-marquee-left: marquee-left 90s linear infinite;
+  --animate-marquee-right: marquee-right 90s linear infinite;
+
+  @keyframes marquee-left {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes marquee-right {
+    from {
+      transform: translate3d(-50%, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -123,6 +142,11 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  /* La mosaïque du hero reste immobile (la commande de pause n'est alors pas affichée) */
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none;
   }
   *,
   ::before,
